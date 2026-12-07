@@ -138,6 +138,16 @@ Now let's create our first project.
 
 <hr class="section-divider"/>
 
+# Want to Get More Out of VS Code?
+
+## Installing PlatformIO is just the beginning. 
+
+VS Code offers several features that can make your development workflow much smoother, from IntelliSense and code completion to useful extensions, editor customization, and working with multiple files. 
+
+If you'd like to explore these features and configure VS Code for a more comfortable development experience, check out our companion guide: **[Customizing VS Code for Embedded Development](customizing-vs-code-for-embedded-development)**. <- This is currently in progress :/ please wait for sometime. 
+
+<hr class="section-divider"/>
+
 # Create an ESP32 Project
 
 Open PlatformIO Home and choose **New Project**.

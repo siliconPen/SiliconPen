@@ -632,6 +632,8 @@
       <button class="tb-btn sp-component" id="tb-sp-compare" title="Insert Hardware Architecture Comparison">⚖️ Compare</button>
       <button class="tb-btn sp-component" id="tb-sp-pinout" title="Insert GPIO Pin Safety & Classification Guide">⚡ Pinout</button>
       <button class="tb-btn sp-component" id="tb-sp-circuit" title="Insert Workbench Circuit & Wiring Table">🔌 Circuit</button>
+      <button class="tb-btn sp-component" id="tb-sp-flow" title="Insert Flowchart / State Diagram">🔀 Flow</button>
+      <button class="tb-btn sp-component" id="tb-sp-graph" title="Insert Data Graph / Bar & Line Comparison">📈 Graph</button>
       <button class="tb-btn sp-component" id="tb-sp-youtube" title="Insert YouTube Video Embed">▶️ YouTube</button>
       <button class="tb-btn sp-component" id="tb-sp-lab" title="Insert Interactive Lab Embed">🧪 &lt;sp-lab&gt;</button>
       <button class="tb-btn sp-component" id="tb-sp-rule" title="Insert Engineering Rule Box">⚡ Rule Box</button>
@@ -1144,6 +1146,34 @@
           '  <sp-wire from="esp32:GPIO21" to="imu:SDA" color="yellow" signal="I2C Data" why="Default hardware I2C SDA pin on ESP32."></sp-wire>\n' +
           '  <sp-wire from="esp32:GPIO22" to="imu:SCL" color="green" signal="I2C Clock" why="Default hardware I2C SCL pin on ESP32."></sp-wire>\n' +
           '</sp-circuit>\n'
+        );
+      };
+
+      document.getElementById('tb-sp-flow').onclick = () => {
+        insertTextAtCursor(
+          '\n<sp-flow title="ESP32 Wi-Fi Connection Lifecycle" badge="STATE FLOW">\n' +
+          '  <sp-step title="WiFi.begin()" color="green" tag="INIT">Request connection to an access point</sp-step>\n' +
+          '  <sp-step title="Connecting" color="blue" tag="HANDSHAKE">Scanning, authentication and association</sp-step>\n' +
+          '  <sp-step title="WL_CONNECTED" color="green" tag="READY">Connected and network configuration obtained</sp-step>\n' +
+          '  <sp-step title="Disconnection event" color="amber" tag="EVENT">Connection lost or disconnected</sp-step>\n' +
+          '</sp-flow>\n'
+        );
+      };
+
+      document.getElementById('tb-sp-graph').onclick = () => {
+        insertTextAtCursor(
+          '\n<sp-graph\n' +
+          '  title="ESP32 vs Arduino Uno Power Scaling"\n' +
+          '  subtitle="Comparing active current draw across workload stages"\n' +
+          '  type="bar"\n' +
+          '  x-label="Operating Stage"\n' +
+          '  y-label="Current (mA)"\n' +
+          '  unit="mA"\n' +
+          '  values="true"\n' +
+          '  labels="Sleep, Idle, Sensor Poll, Radio TX">\n' +
+          '  <sp-series name="ESP32 (Wi-Fi On)" color="cyan" data="1, 28, 65, 240"></sp-series>\n' +
+          '  <sp-series name="Arduino Uno (No Radio)" color="amber" data="15, 35, 50, 52"></sp-series>\n' +
+          '</sp-graph>\n'
         );
       };
 

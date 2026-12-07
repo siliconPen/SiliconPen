@@ -331,12 +331,15 @@ class SPQuiz extends HTMLElement {
       options.forEach(o => {
         const btn = document.createElement("button");
         btn.textContent = o.innerText;
+        const isCorrect = o.hasAttribute("correct");
+        if (isCorrect) {
+          btn.dataset.correct = "true";
+        }
 
         btn.onclick = () => {
           if (btn.disabled) return;
           answered++;
 
-          const isCorrect = o.hasAttribute("correct");
           if (isCorrect) {
             btn.classList.add("correct");
             score++;
@@ -347,6 +350,7 @@ class SPQuiz extends HTMLElement {
           optsDiv.querySelectorAll("button").forEach(b => b.disabled = true);
 
           if (answered === total) {
+            container.querySelectorAll('button[data-correct="true"]').forEach(b => b.classList.add("correct"));
             localStorage.setItem(
               "sp_best_score",
               Math.max(score, total) // 👀 leaderboard hack
@@ -983,3 +987,793 @@ class SPCircuit extends HTMLElement {
   }
 }
 customElements.define("sp-circuit", SPCircuit);
+
+// 8. Cyber-Lab Flowchart & State Machine Component (<sp-flow>, <sp-step>, <sp-branch>, <sp-path>)
+class SPStep extends HTMLElement {}
+if (!customElements.get("sp-step")) {
+  customElements.define("sp-step", SPStep);
+}
+
+class SPBranch extends HTMLElement {}
+if (!customElements.get("sp-branch")) {
+  customElements.define("sp-branch", SPBranch);
+}
+
+class SPPath extends HTMLElement {}
+if (!customElements.get("sp-path")) {
+  customElements.define("sp-path", SPPath);
+}
+
+class SPFlow extends HTMLElement {
+  static VALID_TONES = new Set([
+    "green",
+    "success",
+    "blue",
+    "info",
+    "cyan",
+    "process",
+    "amber",
+    "yellow",
+    "warning",
+    "red",
+    "danger",
+    "error",
+    "purple",
+    "event",
+    "neutral",
+  ]);
+
+  normalizeTone(raw) {
+    const t = (raw || "neutral").trim().toLowerCase();
+    if (!SPFlow.VALID_TONES.has(t)) return "neutral";
+    if (t === "success") return "green";
+    if (t === "info") return "blue";
+    if (t === "process") return "cyan";
+    if (t === "yellow" || t === "warning") return "amber";
+    if (t === "danger" || t === "error") return "red";
+    if (t === "event") return "purple";
+    return t;
+  }
+
+  extractStepData(el) {
+    const title = (el.getAttribute("title") || el.getAttribute("label") || "").trim();
+    const descAttr = (el.getAttribute("desc") || el.getAttribute("subtitle") || "").trim();
+    const inner = el.innerHTML.trim();
+    const desc = descAttr || inner;
+    return {
+      kind: "step",
+      title,
+      desc,
+      tone: this.normalizeTone(el.getAttribute("color") || el.getAttribute("tone") || el.getAttribute("type")),
+      tag: (el.getAttribute("tag") || el.getAttribute("badge") || "").trim(),
+      shape: (el.getAttribute("shape") || "box").trim().toLowerCase(),
+      arrow: (el.getAttribute("arrow") || el.getAttribute("edge") || "").trim(),
+    };
+  }
+
+  extractBranchData(el) {
+    const condition = (el.getAttribute("condition") || el.getAttribute("title") || "").trim();
+    const arrow = (el.getAttribute("arrow") || el.getAttribute("edge") || "").trim();
+    const pathEls = Array.from(el.children).filter(
+      (c) => c.tagName.toLowerCase() === "sp-path" || c.tagName.toLowerCase() === "path"
+    );
+
+    const paths = pathEls.map((p) => {
+      const nestedSteps = Array.from(p.children)
+        .filter((c) => c.tagName.toLowerCase() === "sp-step" || c.tagName.toLowerCase() === "step")
+        .map((s) => this.extractStepData(s));
+
+      return {
+        label: (p.getAttribute("label") || p.getAttribute("edge") || "").trim(),
+        title: (p.getAttribute("title") || "").trim(),
+        desc: nestedSteps.length ? "" : (p.getAttribute("desc") || p.innerHTML.trim()),
+        tone: this.normalizeTone(p.getAttribute("color") || p.getAttribute("tone") || p.getAttribute("type")),
+        steps: nestedSteps,
+      };
+    });
+
+    return {
+      kind: "branch",
+      condition,
+      arrow,
+      paths,
+    };
+  }
+
+  collectItems() {
+    const items = [];
+    const visitChildren = (parent) => {
+      for (const child of Array.from(parent.children)) {
+        const tag = child.tagName.toLowerCase();
+        if (tag === "sp-step" || tag === "step") {
+          items.push(this.extractStepData(child));
+        } else if (tag === "sp-branch" || tag === "branch") {
+          items.push(this.extractBranchData(child));
+        } else if (tag === "p" || tag === "div") {
+          // Markdown parsers sometimes wrap raw tags in <p> when blank lines appear
+          visitChildren(child);
+        }
+      }
+    };
+    visitChildren(this);
+    return items;
+  }
+
+  renderConnector(label, isHorizontal) {
+    const arrowSvg = isHorizontal
+      ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="19" y2="12"></line><polyline points="13 6 19 12 13 18"></polyline></svg>`
+      : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="19"></line><polyline points="6 13 12 19 18 13"></polyline></svg>`;
+
+    return `
+      <div class="sp-flow-connector ${isHorizontal ? "is-horizontal" : "is-vertical"}">
+        <span class="sp-flow-stem"></span>
+        ${label ? `<span class="sp-flow-edge-label">${label}</span>` : ""}
+        <span class="sp-flow-arrow-icon">${arrowSvg}</span>
+      </div>
+    `;
+  }
+
+  renderStepCard(step, indexNum, showNumbers) {
+    const numBadge = showNumbers
+      ? `<span class="sp-flow-num">${String(indexNum).padStart(2, "0")}</span>`
+      : "";
+    const tagBadge = step.tag
+      ? `<span class="sp-flow-node-tag">${step.tag}</span>`
+      : "";
+    const hasMeta = Boolean(numBadge || tagBadge);
+
+    return `
+      <div class="sp-flow-node tone-${step.tone} shape-${step.shape}">
+        ${
+          hasMeta
+            ? `<div class="sp-flow-node-meta">${numBadge}${tagBadge}</div>`
+            : ""
+        }
+        ${step.title ? `<div class="sp-flow-node-title">${step.title}</div>` : ""}
+        ${step.desc ? `<div class="sp-flow-node-desc">${step.desc}</div>` : ""}
+      </div>
+    `;
+  }
+
+  connectedCallback() {
+    if (!this._initializedFlow) {
+      this._items = this.collectItems();
+      this._initializedFlow = true;
+    }
+
+    const title = (this.getAttribute("title") || "").trim();
+    const subtitle = (this.getAttribute("subtitle") || "").trim();
+    const badge = (this.getAttribute("badge") || "EXECUTION FLOW").trim();
+    const direction = (this.getAttribute("direction") || this.getAttribute("layout") || "vertical").trim().toLowerCase();
+    const isHorizontal = direction === "horizontal" || direction === "row";
+    const showNumbers = this.getAttribute("numbered") === "true";
+    const loopLabel = (this.getAttribute("loop") || "").trim();
+
+    let stepCounter = 0;
+    const nodesHtml = this._items
+      .map((item, idx) => {
+        const isLast = idx === this._items.length - 1;
+        let blockHtml = "";
+
+        if (item.kind === "step") {
+          stepCounter += 1;
+          blockHtml = this.renderStepCard(item, stepCounter, showNumbers);
+        } else if (item.kind === "branch") {
+          const pathsHtml = item.paths
+            .map((p) => {
+              const pathContent = p.steps.length
+                ? p.steps
+                    .map((s, sIdx) => {
+                      stepCounter += 1;
+                      const card = this.renderStepCard(s, stepCounter, showNumbers);
+                      const conn = sIdx < p.steps.length - 1 ? this.renderConnector(s.arrow, false) : "";
+                      return card + conn;
+                    })
+                    .join("")
+                : this.renderStepCard(
+                    {
+                      title: p.title,
+                      desc: p.desc,
+                      tone: p.tone,
+                      tag: "",
+                      shape: "box",
+                    },
+                    0,
+                    false
+                  );
+
+              return `
+                <div class="sp-flow-path tone-${p.tone}">
+                  ${p.label ? `<div class="sp-flow-path-label">${p.label}</div>` : ""}
+                  <div class="sp-flow-path-arrow">↓</div>
+                  <div class="sp-flow-path-body">${pathContent}</div>
+                </div>
+              `;
+            })
+            .join("");
+
+          blockHtml = `
+            <div class="sp-flow-branch">
+              ${
+                item.condition
+                  ? `<div class="sp-flow-decision"><span class="sp-flow-diamond">◇</span><span>${item.condition}</span></div>`
+                  : ""
+              }
+              <div class="sp-flow-branch-grid">
+                ${pathsHtml}
+              </div>
+            </div>
+          `;
+        }
+
+        const connectorHtml = !isLast ? this.renderConnector(item.arrow, isHorizontal) : "";
+        return blockHtml + connectorHtml;
+      })
+      .join("");
+
+    const emptyHtml =
+      this._items.length === 0
+        ? `<div class="sp-flow-empty">No flowchart steps defined. Add <code>&lt;sp-step&gt;</code> items inside <code>&lt;sp-flow&gt;</code>.</div>`
+        : "";
+
+    this.innerHTML = `
+      <figure class="sp-flow-card ${isHorizontal ? "layout-horizontal" : "layout-vertical"}">
+        ${
+          title || subtitle || this.hasAttribute("badge")
+            ? `
+          <div class="sp-flow-header">
+            <div class="sp-flow-header-top">
+              <span class="sp-flow-badge">
+                <span class="sp-flow-badge-dot"></span>
+                🔀 ${badge}
+              </span>
+              <span class="sp-flow-count">${this._items.length} ${this._items.length === 1 ? "stage" : "stages"}</span>
+            </div>
+            ${title ? `<h4 class="sp-flow-title">${title}</h4>` : ""}
+            ${subtitle ? `<div class="sp-flow-subtitle">${subtitle}</div>` : ""}
+          </div>
+        `
+            : ""
+        }
+        <div class="sp-flow-canvas">
+          <div class="sp-flow-track ${isHorizontal ? "is-horizontal" : "is-vertical"}">
+            ${nodesHtml || emptyHtml}
+          </div>
+          ${
+            loopLabel
+              ? `<div class="sp-flow-loop-footer">↻ ${loopLabel}</div>`
+              : ""
+          }
+        </div>
+      </figure>
+    `;
+  }
+}
+customElements.define("sp-flow", SPFlow);
+
+// 9. Cyber-Lab General Data Visualization & Graph Component (<sp-graph>, <sp-series>)
+class SPSeries extends HTMLElement {}
+if (!customElements.get("sp-series")) {
+  customElements.define("sp-series", SPSeries);
+}
+
+class SPGraph extends HTMLElement {
+  static COLOR_ORDER = ["cyan", "amber", "green", "blue", "purple", "red"];
+  static VALID_COLORS = new Set(["cyan", "amber", "yellow", "green", "blue", "purple", "red"]);
+
+  normalizeColor(raw, idx) {
+    const c = (raw || "").trim().toLowerCase();
+    if (c === "yellow") return "amber";
+    if (SPGraph.VALID_COLORS.has(c)) return c;
+    return SPGraph.COLOR_ORDER[idx % SPGraph.COLOR_ORDER.length];
+  }
+
+  parseNumberList(str) {
+    if (!str) return [];
+    return str
+      .split(",")
+      .map((s) => s.trim())
+      .map((s) => {
+        if (s === "" || s.toLowerCase() === "null" || s === "-") return null;
+        const n = Number(s);
+        return Number.isFinite(n) ? n : null;
+      });
+  }
+
+  parseData() {
+    const labelsAttr = (this.getAttribute("labels") || this.getAttribute("x") || "").trim();
+    let labels = labelsAttr
+      ? labelsAttr.split(",").map((s) => s.trim())
+      : [];
+
+    const seriesEls = Array.from(this.querySelectorAll("sp-series"));
+    let seriesList = [];
+
+    if (seriesEls.length > 0) {
+      seriesList = seriesEls.map((el, idx) => {
+        const name = (el.getAttribute("name") || el.getAttribute("label") || `Series ${idx + 1}`).trim();
+        const rawData = (el.getAttribute("data") || el.getAttribute("values") || el.textContent || "").trim();
+        const values = this.parseNumberList(rawData);
+        const typeAttr = (el.getAttribute("type") || "").trim().toLowerCase();
+        return {
+          idx,
+          name,
+          color: this.normalizeColor(el.getAttribute("color"), idx),
+          type: typeAttr === "line" || typeAttr === "bar" || typeAttr === "area" ? typeAttr : null,
+          values,
+          visible: true,
+        };
+      });
+    } else if (this.hasAttribute("data") || this.hasAttribute("values")) {
+      const rawData = (this.getAttribute("data") || this.getAttribute("values") || "").trim();
+      seriesList = [
+        {
+          idx: 0,
+          name: (this.getAttribute("series-name") || this.getAttribute("y-label") || "Value").trim(),
+          color: this.normalizeColor(this.getAttribute("color"), 0),
+          type: null,
+          values: this.parseNumberList(rawData),
+          visible: true,
+        },
+      ];
+    }
+
+    const maxLen = seriesList.reduce((m, s) => Math.max(m, s.values.length), labels.length);
+    if (labels.length < maxLen) {
+      for (let i = labels.length; i < maxLen; i++) {
+        labels.push(String(i + 1));
+      }
+    }
+
+    return { labels, seriesList };
+  }
+
+  computeNiceScale(minVal, maxVal, tickCount = 5) {
+    if (minVal === maxVal) {
+      if (minVal === 0) return { min: 0, max: 10, step: 2, ticks: [0, 2, 4, 6, 8, 10] };
+      const pad = Math.abs(minVal) * 0.2 || 1;
+      minVal = minVal > 0 ? 0 : minVal - pad;
+      maxVal = maxVal > 0 ? maxVal + pad : 0;
+    }
+
+    const range = maxVal - minVal;
+    const rawStep = range / (tickCount - 1);
+    const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+    const norm = rawStep / mag;
+    let niceNorm = 1;
+    if (norm <= 1) niceNorm = 1;
+    else if (norm <= 2) niceNorm = 2;
+    else if (norm <= 2.5) niceNorm = 2.5;
+    else if (norm <= 5) niceNorm = 5;
+    else niceNorm = 10;
+
+    const step = niceNorm * mag;
+    const niceMin = Math.floor(minVal / step) * step;
+    const niceMax = Math.ceil(maxVal / step) * step;
+
+    const ticks = [];
+    for (let v = niceMin; v <= niceMax + step * 0.001; v += step) {
+      // Fix floating point rounding noise
+      ticks.push(Number(v.toPrecision(6)));
+    }
+
+    return { min: niceMin, max: niceMax, step, ticks };
+  }
+
+  formatNum(n) {
+    if (n === null || n === undefined || Number.isNaN(n)) return "—";
+    const abs = Math.abs(n);
+    if (abs >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+    if (abs >= 10000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+    if (Number.isInteger(n)) return n.toLocaleString();
+    return Number(n.toFixed(3)).toString();
+  }
+
+  buildSmoothPath(pts) {
+    if (pts.length === 0) return "";
+    if (pts.length === 1) return `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+    let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(i - 1, 0)];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[Math.min(i + 2, pts.length - 1)];
+
+      const cp1x = p1.x + (p2.x - p0.x) / 6;
+      const cp1y = p1.y + (p2.y - p0.y) / 6;
+      const cp2x = p2.x - (p3.x - p1.x) / 6;
+      const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+      d += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+    }
+    return d;
+  }
+
+  connectedCallback() {
+    if (!this._initializedGraph) {
+      const parsed = this.parseData();
+      this._labels = parsed.labels;
+      this._series = parsed.seriesList;
+      this._defaultType = (this.getAttribute("type") || "bar").trim().toLowerCase();
+      if (!["bar", "line", "area"].includes(this._defaultType)) {
+        this._defaultType = "bar";
+      }
+      this._activeMode = this._defaultType;
+      this._initializedGraph = true;
+    }
+
+    this.render();
+  }
+
+  render() {
+    const title = (this.getAttribute("title") || "").trim();
+    const subtitle = (this.getAttribute("subtitle") || "").trim();
+    const badge = (this.getAttribute("badge") || "DATA VISUALIZATION").trim();
+    const xLabel = (this.getAttribute("x-label") || this.getAttribute("xlabel") || "").trim();
+    const yLabel = (this.getAttribute("y-label") || this.getAttribute("ylabel") || "").trim();
+    const unit = (this.getAttribute("unit") || "").trim();
+    const showValues = this.getAttribute("values") === "true" || this.getAttribute("show-values") === "true";
+    const isSmooth = this.getAttribute("smooth") === "true";
+    const explicitMin = this.hasAttribute("y-min") ? Number(this.getAttribute("y-min")) : null;
+    const explicitMax = this.hasAttribute("y-max") ? Number(this.getAttribute("y-max")) : null;
+
+    const visibleSeries = this._series.filter((s) => s.visible);
+    const hasData = this._labels.length > 0 && this._series.length > 0;
+
+    // Calculate min/max across visible series
+    let rawMin = 0;
+    let rawMax = 10;
+    const allNums = [];
+    for (const s of visibleSeries) {
+      for (const v of s.values) {
+        if (v !== null) allNums.push(v);
+      }
+    }
+
+    if (allNums.length > 0) {
+      const dataMin = Math.min(...allNums);
+      const dataMax = Math.max(...allNums);
+      if (this._activeMode === "bar") {
+        rawMin = dataMin < 0 ? dataMin : 0;
+        rawMax = dataMax > 0 ? dataMax : 0;
+      } else {
+        rawMin = dataMin < 0 ? dataMin : (dataMin > 0 && explicitMin === null ? 0 : dataMin);
+        rawMax = dataMax;
+      }
+    }
+
+    if (explicitMin !== null && Number.isFinite(explicitMin)) rawMin = explicitMin;
+    if (explicitMax !== null && Number.isFinite(explicitMax)) rawMax = explicitMax;
+
+    const scale = this.computeNiceScale(rawMin, rawMax, 5);
+    const uid = "spg-" + Math.random().toString(36).slice(2, 8);
+
+    // SVG Geometry
+    const W = 720;
+    const H = xLabel ? 360 : 334;
+    const padL = yLabel ? 72 : 56;
+    const padR = 26;
+    const padT = 26;
+    const padB = xLabel ? 62 : 42;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const valToY = (v) => {
+      const ratio = (v - scale.min) / (scale.max - scale.min || 1);
+      return padT + plotH - ratio * plotH;
+    };
+
+    const baselineVal = scale.min <= 0 && scale.max >= 0 ? 0 : scale.min;
+    const baseY = valToY(baselineVal);
+    const nCats = Math.max(this._labels.length, 1);
+
+    // Horizontal Gridlines & Y Ticks
+    const gridSvg = scale.ticks
+      .map((tick) => {
+        const y = valToY(tick);
+        const isZero = tick === 0;
+        return `
+          <g class="sp-graph-tick">
+            <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" class="sp-graph-gridline ${isZero ? "is-baseline" : ""}" />
+            <text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="sp-graph-axis-text">${this.formatNum(tick)}</text>
+          </g>
+        `;
+      })
+      .join("");
+
+    // X Coordinates per Category
+    const stepW = plotW / nCats;
+    const getCatX = (i) => {
+      if (this._activeMode === "bar" || this._series.some((s) => s.type === "bar")) {
+        return padL + stepW * i + stepW / 2;
+      }
+      if (nCats === 1) return padL + plotW / 2;
+      return padL + (plotW * i) / (nCats - 1);
+    };
+
+    // X Axis Labels
+    const xLabelsSvg = this._labels
+      .map((lbl, i) => {
+        const x = getCatX(i);
+        return `<text x="${x.toFixed(1)}" y="${H - padB + 22}" text-anchor="middle" class="sp-graph-axis-text is-x">${lbl}</text>`;
+      })
+      .join("");
+
+    // Axis Titles
+    const axisTitlesSvg = `
+      ${yLabel ? `<text x="18" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" transform="rotate(-90 18 ${(padT + plotH / 2).toFixed(1)})" class="sp-graph-axis-title">${yLabel}</text>` : ""}
+      ${xLabel ? `<text x="${(padL + plotW / 2).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="sp-graph-axis-title">${xLabel}</text>` : ""}
+    `;
+
+    // Render Series Geometry
+    const barSeries = visibleSeries.filter((s) => (s.type || this._activeMode) === "bar");
+    const lineSeries = visibleSeries.filter((s) => (s.type || this._activeMode) !== "bar");
+
+    let defsSvg = "";
+    let barsSvg = "";
+    let linesSvg = "";
+
+    // 1. Grouped Bars
+    if (barSeries.length > 0) {
+      const groupW = Math.min(stepW * 0.72, 110);
+      const gap = barSeries.length > 1 ? 5 : 0;
+      const barW = Math.max(8, (groupW - gap * (barSeries.length - 1)) / barSeries.length);
+
+      barSeries.forEach((s, bIdx) => {
+        const barsForSeries = this._labels
+          .map((_, i) => {
+            const val = s.values[i];
+            if (val === null || val === undefined) return "";
+            const cx = getCatX(i);
+            const x = cx - groupW / 2 + bIdx * (barW + gap);
+            const yVal = valToY(val);
+            const topY = Math.min(yVal, baseY);
+            const h = Math.max(2, Math.abs(baseY - yVal));
+            const labelY = val >= 0 ? topY - 7 : topY + h + 13;
+
+            return `
+              <g class="sp-graph-bar-group sp-g-tone-${s.color}" data-cat-idx="${i}">
+                <rect x="${x.toFixed(1)}" y="${topY.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="5" ry="5" class="sp-graph-bar" />
+                ${showValues ? `<text x="${(x + barW / 2).toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" class="sp-graph-val-label">${this.formatNum(val)}</text>` : ""}
+              </g>
+            `;
+          })
+          .join("");
+        barsSvg += barsForSeries;
+      });
+    }
+
+    // 2. Lines / Area Curves
+    lineSeries.forEach((s) => {
+      const sMode = s.type || this._activeMode;
+      const isArea = sMode === "area";
+      const gradId = `${uid}-grad-${s.idx}`;
+
+      if (isArea) {
+        defsSvg += `
+          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1" class="sp-g-tone-${s.color}">
+            <stop offset="0%" class="sp-area-stop-top" />
+            <stop offset="100%" class="sp-area-stop-bottom" />
+          </linearGradient>
+        `;
+      }
+
+      // Split into contiguous valid segments if nulls exist
+      const segments = [];
+      let curSeg = [];
+      this._labels.forEach((_, i) => {
+        const val = s.values[i];
+        if (val !== null && val !== undefined) {
+          curSeg.push({ i, val, x: getCatX(i), y: valToY(val) });
+        } else if (curSeg.length > 0) {
+          segments.push(curSeg);
+          curSeg = [];
+        }
+      });
+      if (curSeg.length > 0) segments.push(curSeg);
+
+      segments.forEach((seg) => {
+        const lineD = isSmooth
+          ? this.buildSmoothPath(seg)
+          : seg.map((p, idx) => `${idx === 0 ? "M" : "L"} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(" ");
+
+        if (isArea && seg.length > 1) {
+          const areaD = `${lineD} L ${seg[seg.length - 1].x.toFixed(2)} ${baseY.toFixed(2)} L ${seg[0].x.toFixed(2)} ${baseY.toFixed(2)} Z`;
+          linesSvg += `<path d="${areaD}" fill="url(#${gradId})" class="sp-graph-area" />`;
+        }
+
+        if (seg.length > 1) {
+          linesSvg += `<path d="${lineD}" fill="none" class="sp-graph-line sp-g-tone-${s.color}" />`;
+        }
+
+        linesSvg += seg
+          .map(
+            (p) => `
+            <g class="sp-graph-point-wrap sp-g-tone-${s.color}" data-cat-idx="${p.i}">
+              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" class="sp-graph-dot" />
+              ${showValues ? `<text x="${p.x.toFixed(1)}" y="${(p.y - 10).toFixed(1)}" text-anchor="middle" class="sp-graph-val-label">${this.formatNum(p.val)}</text>` : ""}
+            </g>
+          `
+          )
+          .join("");
+      });
+    });
+
+    // 3. Interactive Hover Hit Columns
+    const hitColsSvg = this._labels
+      .map((_, i) => {
+        const cx = getCatX(i);
+        const colW = nCats > 1 ? plotW / nCats : plotW;
+        const x = Math.max(padL, cx - colW / 2);
+        const w = Math.min(padL + plotW - x, colW);
+        return `
+          <g class="sp-graph-hover-col" data-cat-idx="${i}">
+            <line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${padT + plotH}" class="sp-graph-crosshair" />
+            <rect x="${x.toFixed(1)}" y="${padT}" width="${w.toFixed(1)}" height="${plotH}" class="sp-graph-hit-rect" />
+          </g>
+        `;
+      })
+      .join("");
+
+    // Legend Chips
+    const legendHtml =
+      this._series.length > 0
+        ? `
+        <div class="sp-graph-legend">
+          ${this._series
+            .map(
+              (s) => `
+            <button type="button" class="sp-graph-legend-chip sp-g-tone-${s.color} ${s.visible ? "is-active" : "is-muted"}" data-series-idx="${s.idx}" title="Click to toggle ${s.name}">
+              <span class="sp-graph-legend-dot"></span>
+              <span class="sp-graph-legend-name">${s.name}</span>
+            </button>
+          `
+            )
+            .join("")}
+        </div>
+      `
+        : "";
+
+    // View mode switcher (Bars vs Lines)
+    const modeSwitcherHtml = `
+      <div class="sp-graph-mode-switch" role="group" aria-label="Chart Type">
+        <button type="button" class="sp-graph-mode-btn ${this._activeMode === "bar" ? "active" : ""}" data-mode="bar">📊 Bars</button>
+        <button type="button" class="sp-graph-mode-btn ${this._activeMode === "line" ? "active" : ""}" data-mode="line">📈 Line</button>
+        <button type="button" class="sp-graph-mode-btn ${this._activeMode === "area" ? "active" : ""}" data-mode="area">⛰️ Area</button>
+      </div>
+    `;
+
+    this.innerHTML = `
+      <figure class="sp-graph-card">
+        <div class="sp-graph-header">
+          <div class="sp-graph-header-top">
+            <span class="sp-graph-badge">
+              <span class="sp-graph-badge-dot"></span>
+              📊 ${badge}
+            </span>
+            ${hasData ? modeSwitcherHtml : ""}
+          </div>
+          ${title ? `<h4 class="sp-graph-title">${title}</h4>` : ""}
+          ${subtitle ? `<div class="sp-graph-subtitle">${subtitle}</div>` : ""}
+          ${legendHtml}
+        </div>
+
+        <div class="sp-graph-stage">
+          ${
+            hasData
+              ? `
+            <svg viewBox="0 0 ${W} ${H}" class="sp-graph-svg" role="img" aria-label="${title || "Data graph"}">
+              <defs>${defsSvg}</defs>
+              ${gridSvg}
+              <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" class="sp-graph-axis-line" />
+              <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" class="sp-graph-axis-line" />
+              ${xLabelsSvg}
+              ${axisTitlesSvg}
+              ${barsSvg}
+              ${linesSvg}
+              ${hitColsSvg}
+            </svg>
+            <div class="sp-graph-tooltip" style="display:none;"></div>
+          `
+              : `<div class="sp-graph-empty">No graph data provided. Add <code>labels</code> and <code>&lt;sp-series&gt;</code> inside <code>&lt;sp-graph&gt;</code>.</div>`
+          }
+        </div>
+      </figure>
+    `;
+
+    // Wire up interactive mode switcher
+    this.querySelectorAll(".sp-graph-mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextMode = btn.getAttribute("data-mode");
+        if (nextMode && nextMode !== this._activeMode) {
+          this._activeMode = nextMode;
+          this.render();
+        }
+      });
+    });
+
+    // Wire up interactive legend toggles
+    this.querySelectorAll(".sp-graph-legend-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const sIdx = Number(chip.getAttribute("data-series-idx"));
+        const target = this._series.find((s) => s.idx === sIdx);
+        if (!target) return;
+        const activeCount = this._series.filter((s) => s.visible).length;
+        // Keep at least 1 series visible when clicking off the last one
+        if (target.visible && activeCount === 1) {
+          this._series.forEach((s) => (s.visible = true));
+        } else {
+          target.visible = !target.visible;
+        }
+        this.render();
+      });
+    });
+
+    // Wire up hover crosshairs & tooltip
+    const stage = this.querySelector(".sp-graph-stage");
+    const tooltip = this.querySelector(".sp-graph-tooltip");
+    const hitCols = this.querySelectorAll(".sp-graph-hover-col");
+
+    if (stage && tooltip && hitCols.length > 0) {
+      const clearHover = () => {
+        tooltip.style.display = "none";
+        this.querySelectorAll(".is-hovered").forEach((el) => el.classList.remove("is-hovered"));
+      };
+
+      hitCols.forEach((col) => {
+        const idx = Number(col.getAttribute("data-cat-idx"));
+        const onEnter = (e) => {
+          this.querySelectorAll(".is-hovered").forEach((el) => el.classList.remove("is-hovered"));
+          col.classList.add("is-hovered");
+          this.querySelectorAll(`[data-cat-idx="${idx}"]`).forEach((el) => el.classList.add("is-hovered"));
+
+          const rowsHtml = visibleSeries
+            .map((s) => {
+              const v = s.values[idx];
+              const vStr = v !== null && v !== undefined ? `${this.formatNum(v)}${unit ? " " + unit : ""}` : "—";
+              return `
+                <div class="sp-tt-row sp-g-tone-${s.color}">
+                  <span class="sp-tt-dot"></span>
+                  <span class="sp-tt-name">${s.name}</span>
+                  <strong class="sp-tt-val">${vStr}</strong>
+                </div>
+              `;
+            })
+            .join("");
+
+          tooltip.innerHTML = `
+            <div class="sp-tt-title">${this._labels[idx]}</div>
+            <div class="sp-tt-rows">${rowsHtml}</div>
+          `;
+          tooltip.style.display = "block";
+
+          // Position tooltip near cursor within stage bounds
+          const rect = stage.getBoundingClientRect();
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          let left = clientX - rect.left + 14;
+          let top = clientY - rect.top - 18;
+
+          const ttW = tooltip.offsetWidth || 160;
+          const ttH = tooltip.offsetHeight || 70;
+          if (left + ttW > rect.width - 8) {
+            left = clientX - rect.left - ttW - 14;
+          }
+          if (left < 8) left = 8;
+          if (top + ttH > rect.height - 8) top = rect.height - ttH - 8;
+          if (top < 8) top = 8;
+
+          tooltip.style.left = `${left}px`;
+          tooltip.style.top = `${top}px`;
+        };
+
+        col.addEventListener("mouseenter", onEnter);
+        col.addEventListener("mousemove", onEnter);
+        col.addEventListener("touchstart", onEnter, { passive: true });
+      });
+
+      stage.addEventListener("mouseleave", clearHover);
+    }
+  }
+}
+customElements.define("sp-graph", SPGraph);

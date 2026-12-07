@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "generatedAt": "2026-11-19T10:06:05.139Z",
+  "generatedAt": "2026-12-07T15:32:29.937Z",
   "site": "https://siliconpen.com",
   "series": {
     "oscillations": {
@@ -30,12 +30,28 @@
     }
   },
   "stats": {
-    "totalPosts": 35,
+    "totalPosts": 36,
     "totalCircuits": 0,
     "totalLabs": 10,
     "totalVideos": 10
   },
   "posts": [
+    {
+      "id": "esp32-wi-fi-from-fundamentals-to-implementation",
+      "title": "ESP32 Wi-Fi: From Fundamentals to Implementation",
+      "subtitle": "Understand, configure, and implement wireless communication using the ESP32.",
+      "description": "Learn ESP32 Wi-Fi from the ground up with this hands-on guide to wireless networking. Explore Wi-Fi modes, network connections, IP addressing, web servers, HTTP communication, WebSockets, and practical applications to build connected embedded systems and IoT projects.",
+      "date": "2026-12-06",
+      "cover": "/images/guide-to-esp32/cover.png",
+      "series": "guide-to-esp32",
+      "order": 5,
+      "tags": [
+        "ESP32",
+        "Wi-Fi",
+        "Wireless Connection"
+      ],
+      "url": "/posts/esp32-wi-fi-from-fundamentals-to-implementation.html"
+    },
     {
       "id": "setting-up-vs-code-and-platformio-for-esp32-development",
       "title": "Setting Up VS Code and PlatformIO for ESP32 Development",
