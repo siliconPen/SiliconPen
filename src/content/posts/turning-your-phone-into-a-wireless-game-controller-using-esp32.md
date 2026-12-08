@@ -19,7 +19,7 @@ tags:
 draft: true
 ---
 
-## Introduction
+# Introduction
 
 In the previous articles, we explored the ESP32's capabilities, got familiar with its GPIO pins, and set up the development environment using PlatformIO and VS Code. We also started exploring how the ESP32 can communicate over Wi-Fi and interact with other devices.
 

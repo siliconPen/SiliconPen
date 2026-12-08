@@ -2109,16 +2109,21 @@ There are deeper topics we could explore, but we have achieved the objectives of
 Before we close the books, it's time to put all that knowledge to work!
 <br>That's where the second part of this course comes in.
 
-### We're building a Wi-Fi Game Controller!
+**The next article turns everything you've learned here into a real project:** *your phone becomes a motion controller, the ESP32 receives its commands over Wi-Fi, and a game on your laptop responds to your tilts and button presses. Along the way we'll meet HTTPS, certificates, the ESP32's filesystem and serial communication, and at the end you'll have the tools to build a controller for any game.*
 
-**Coming soon...**
+## **Can't wait? The finished project is already on GitHub:** <br>[Wireless-Game-Controller](https://github.com/Rishi-SrivastavaECE/Wireless-Game-Controller)
 
-Want to know when it's out?
+Follow the **README** and you'll be steering a game from your phone in about ten minutes. You'll need an ESP32 DevKit, a USB cable, a phone, and a laptop with VS Code, PlatformIO and Python. Your phone will show a security warning along the way. That's expected, and the README explains why.
+
+It's a copy-and-run version, so some of it will look like magic until Part 2 explains how and why it all works. That's what the article is for.
+
+Want to know when Part 2 is out?
 
 - Subscribe to the free newsletter to get notified.
 - Follow me on LinkedIn for updates.
-- Or simply revisit this article later. I'll add the link here as soon as the next part is published.
+- Or simply revisit this article later. 
 
+I'll add the link here as soon as Part 2 is published.
 See you in Part 2! 🚀
 
 <hr class="section-divider"/>
