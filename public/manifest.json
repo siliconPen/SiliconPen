@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "generatedAt": "2026-12-08T08:30:20.941Z",
+  "generatedAt": "2026-12-10T15:11:29.777Z",
   "site": "https://siliconpen.com",
   "series": {
     "oscillations": {
@@ -30,12 +30,34 @@
     }
   },
   "stats": {
-    "totalPosts": 36,
+    "totalPosts": 37,
     "totalCircuits": 0,
     "totalLabs": 10,
     "totalVideos": 10
   },
   "posts": [
+    {
+      "id": "turning-your-phone-into-a-wireless-game-controller-using-esp32",
+      "title": "Turning Your Phone into a Wireless Game Controller Using ESP32",
+      "subtitle": "Build a custom mobile steering wheel with tilt controls, accelerator and brake buttons, using ESP32, Wi-Fi and Python to control a PC racing game.",
+      "description": "Turn your smartphone into a wireless game controller using ESP32. Build a mobile webpage with tilt steering and touch controls, then use Python to translate ESP32 commands into keyboard inputs for a PC racing game.",
+      "date": "2026-12-10",
+      "cover": "/images/guide-to-esp32/cover.png",
+      "series": "guide-to-esp32",
+      "order": 6,
+      "tags": [
+        "ESP32",
+        "PlatformIO",
+        "VS Code",
+        "Embedded Systems",
+        "Arduino Framework",
+        "Microcontrollers",
+        "Electronics",
+        "Programming",
+        "Game"
+      ],
+      "url": "/posts/turning-your-phone-into-a-wireless-game-controller-using-esp32.html"
+    },
     {
       "id": "esp32-wi-fi-from-fundamentals-to-implementation",
       "title": "ESP32 Wi-Fi: From Fundamentals to Implementation",
