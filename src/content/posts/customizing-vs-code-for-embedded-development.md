@@ -1333,7 +1333,7 @@ Together, these features make VS Code flexible enough to support several develop
 
 <hr class="section-divider"/>
 
-## 12. Building a Practical Embedded Development Environment
+# 12. Building a Practical Embedded Development Environment
 
 We have explored several features of VS Code, from editor customization and extensions to debugging, Git and workspace management.
 
