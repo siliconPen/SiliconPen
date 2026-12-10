@@ -144,7 +144,7 @@ Now let's create our first project.
 
 VS Code offers several features that can make your development workflow much smoother, from IntelliSense and code completion to useful extensions, editor customization, and working with multiple files. 
 
-If you'd like to explore these features and configure VS Code for a more comfortable development experience, check out our companion guide: **[Customizing VS Code for Embedded Development](customizing-vs-code-for-embedded-development)**. <- This is currently in progress :/ please wait for sometime. 
+If you'd like to explore these features and configure VS Code for a more comfortable development experience, check out our companion guide: **[Customizing VS Code for Embedded Development](customizing-vs-code-for-embedded-development)**.
 
 <hr class="section-divider"/>
 

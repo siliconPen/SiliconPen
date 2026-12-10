@@ -2123,8 +2123,8 @@ Want to know when Part 2 is out?
 - Follow me on LinkedIn for updates.
 - Or simply revisit this article later. 
 
-I'll add the link here as soon as Part 2 is published.
-See you in Part 2! 🚀
+[Click here for - Part 2](turning-your-phone-into-a-wireless-game-controller-using-esp32)
+<br>See you in Part 2! 🚀
 
 <hr class="section-divider"/>
 
