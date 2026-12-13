@@ -51,7 +51,7 @@ draft: false
 <li><p>vibrate slightly</p>
 </li>
 </ul>
-<img src="/images/pathway-to-arduino/debouncing-why-buttons-misbehave/1.png" alt="" />
+
 <p>All of this happens in a few <strong>milliseconds</strong>.</p>
 <p>To Arduino, those tiny vibrations look like:<br /><sp-line>press → release → press → release → press</sp-line><br />Even though you pressed it once.</p>
 <hr class="section-divider"/>

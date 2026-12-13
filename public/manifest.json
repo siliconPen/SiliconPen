@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "generatedAt": "2026-12-10T18:10:55.931Z",
+  "generatedAt": "2026-12-13T16:04:03.407Z",
   "site": "https://siliconpen.com",
   "series": {
     "oscillations": {
@@ -27,15 +27,39 @@
       "name": "Guide To ESP32",
       "description": "Hands-on embedded systems · Code, circuits, and downloadable project files",
       "cover": "/images/guide-to-esp32/cover.png"
+    },
+    "kicad-workshop": {
+      "name": "KiCAD Workshop",
+      "description": "Go from zero PCB experience to holding your own working circuit board. In this hands-on, beginner-friendly KiCad course, you’ll learn every step of PCB design by building a real project from scratch—from schematic capture to manufacturing and final testing.",
+      "cover": "/images/kicad-workshop/cover.webp"
     }
   },
   "stats": {
-    "totalPosts": 38,
+    "totalPosts": 39,
     "totalCircuits": 0,
     "totalLabs": 10,
     "totalVideos": 10
   },
   "posts": [
+    {
+      "id": "introduction-to-kicad-your-first-step-into-pcb-design",
+      "title": "Introduction to KiCad: Your First Step into PCB Design",
+      "subtitle": "From understanding printed circuit boards to designing your first electronic project with KiCad.",
+      "description": "Learn what PCB design is, understand schematics and PCB layouts, and discover KiCad 10 through a beginner-friendly introduction to electronic design.",
+      "date": "2026-12-13",
+      "cover": "/images/kicad-workshop/cover.webp",
+      "series": "kicad-workshop",
+      "order": 1,
+      "tags": [
+        "KiCad",
+        "PCB Design",
+        "Electronics",
+        "EDA",
+        "Embedded Systems",
+        "Beginner Tutorial"
+      ],
+      "url": "/posts/introduction-to-kicad-your-first-step-into-pcb-design.html"
+    },
     {
       "id": "customizing-vs-code-for-embedded-development",
       "title": "Customizing VS Code for Embedded Development.",

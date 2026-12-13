@@ -24,6 +24,67 @@ const {
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site || "https://siliconpen.com");
 const imageURL = new URL(image, Astro.site || "https://siliconpen.com");
+
+const socialLinks = [
+  "https://www.instagram.com/siliconpenofficial/?hl=en",
+  "https://www.youtube.com/@siliconpen",
+  "https://www.linkedin.com/in/rishisrivastavavece/",
+];
+
+const schemaGraph: Record<string, any>[] = [
+  {
+    "@type": "Organization",
+    "@id": "https://siliconpen.com/#organization",
+    "name": "Silicon Pen",
+    "url": "https://siliconpen.com",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://siliconpen.com/logo.png",
+    },
+    "sameAs": socialLinks,
+  },
+  {
+    "@type": "Person",
+    "@id": "https://siliconpen.com/#author",
+    "name": "Rishi Srivastava",
+    "url": "https://siliconpen.com/about.html",
+    "sameAs": [
+      "https://www.linkedin.com/in/rishisrivastavavece/",
+      "https://www.youtube.com/@siliconpen",
+      "https://www.instagram.com/siliconpenofficial/?hl=en",
+    ],
+  },
+  {
+    "@type": "WebSite",
+    "@id": "https://siliconpen.com/#website",
+    "url": "https://siliconpen.com",
+    "name": "Silicon Pen",
+    "description": "Independent writing on electronics, hardware, embedded systems, and engineering thought.",
+    "publisher": { "@id": "https://siliconpen.com/#organization" },
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://siliconpen.com/articles.html?q={search_term_string}",
+      "query-input": "required name=search_term_string",
+    },
+  },
+];
+
+if (article) {
+  schemaGraph.push({
+    "@type": "BlogPosting",
+    "headline": title,
+    "description": description,
+    "image": imageURL.toString(),
+    ...(date ? { "datePublished": date } : {}),
+    "author": { "@id": "https://siliconpen.com/#author" },
+    "publisher": { "@id": "https://siliconpen.com/#organization" },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": canonicalURL.toString(),
+    },
+    ...(tags && tags.length > 0 ? { "keywords": tags.join(", ") } : {}),
+  });
+}
 ---
 
 <!DOCTYPE html>
@@ -51,6 +112,8 @@ const imageURL = new URL(image, Astro.site || "https://siliconpen.com");
     <!-- Title & SEO -->
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="author" content="Rishi Srivastava" />
+    <meta name="google-adsense-account" content="ca-pub-3169103084290208" />
     {tags && tags.length > 0 && (
       <meta name="keywords" content={tags.join(', ')} />
     )}
@@ -75,35 +138,21 @@ const imageURL = new URL(image, Astro.site || "https://siliconpen.com");
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageURL} />
 
-    <!-- Google Structured Data (JSON-LD) for Rich Article Snippets -->
-    {article && (
-      <script type="application/ld+json" set:html={JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        "headline": title,
-        "description": description,
-        "image": imageURL.toString(),
-        "datePublished": date,
-        "author": {
-          "@type": "Person",
-          "name": "Rishi",
-          "url": "https://siliconpen.com/about.html"
-        },
-        "publisher": {
-          "@type": "Organization",
-          "name": "Silicon Pen",
-          "url": "https://siliconpen.com"
-        },
-        "mainEntityOfPage": {
-          "@type": "WebPage",
-          "@id": canonicalURL.toString()
-        },
-        ...(tags && tags.length > 0 ? { "keywords": tags.join(', ') } : {})
-      })} />
-    )}
+    <!-- Google Structured Data (JSON-LD: Organization, Person, WebSite & BlogPosting) -->
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@graph": schemaGraph,
+    })} />
 
     <!-- RSS Auto-Discovery -->
     <link rel="alternate" type="application/rss+xml" title="SiliconPen RSS Feed" href="/rss.xml" />
+
+    <!-- Google AdSense Verification & Auto Ads -->
+    <script
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3169103084290208"
+      crossorigin="anonymous"
+    ></script>
 
     <!-- Google Analytics (GA4) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-22XHW1HR4J"></script>

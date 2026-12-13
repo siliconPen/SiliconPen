@@ -118,6 +118,13 @@ const postSearchData = posts.map(p => ({
     render(filtered);
   }
 
-  if (searchInput) searchInput.addEventListener("input", filterPosts);
+  if (searchInput) {
+    const initialQ = new URLSearchParams(window.location.search).get("q");
+    if (initialQ) {
+      searchInput.value = initialQ;
+      filterPosts();
+    }
+    searchInput.addEventListener("input", filterPosts);
+  }
   if (sortSelect) sortSelect.addEventListener("change", filterPosts);
 </script>

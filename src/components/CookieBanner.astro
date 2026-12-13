@@ -33,24 +33,11 @@
     const acceptBtn = document.getElementById("cookieAccept");
     if (!banner || !acceptBtn) return;
 
-    function loadAdsense() {
-      if (document.getElementById("adsense-script")) return;
-      const s = document.createElement("script");
-      s.id = "adsense-script";
-      s.async = true;
-      s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3169103084290208";
-      s.setAttribute("crossorigin", "anonymous");
-      document.head.appendChild(s);
-    }
-
-    if (localStorage.getItem("sp_cookie_ok")) {
-      loadAdsense();
-    } else {
+    if (!localStorage.getItem("sp_cookie_ok")) {
       banner.style.display = "block";
       acceptBtn.onclick = () => {
         localStorage.setItem("sp_cookie_ok", "yes");
         banner.style.display = "none";
-        loadAdsense();
       };
     }
   }

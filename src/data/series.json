@@ -23,5 +23,10 @@
     "name": "Guide To ESP32",
     "description": "Hands-on embedded systems · Code, circuits, and downloadable project files",
     "cover": "/images/guide-to-esp32/cover.png"
+  },
+  "kicad-workshop": {
+    "name": "KiCAD Workshop",
+    "description": "Go from zero PCB experience to holding your own working circuit board. In this hands-on, beginner-friendly KiCad course, you’ll learn every step of PCB design by building a real project from scratch—from schematic capture to manufacturing and final testing.",
+    "cover": "/images/kicad-workshop/cover.webp"
   }
 }

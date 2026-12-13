@@ -2215,8 +2215,6 @@ Wi-Fi networks operating in the 2.4 GHz band use different channels to communica
 
 For typical 20 MHz channel widths, channels 1, 6 and 11 are commonly used because they are non-overlapping.
 
-<image-placeholder />
-
 If nearby access points use overlapping channels, their transmissions can interfere with one another, potentially reducing network performance.
 
 By distributing access points across different channels, network administrators can reduce interference and improve the overall network experience.
