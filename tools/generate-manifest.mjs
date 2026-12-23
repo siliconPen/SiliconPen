@@ -242,7 +242,7 @@ export function generateManifest() {
   const payload = {
     version: '1.0.0',
     generatedAt: new Date().toISOString(),
-    site: 'https://siliconpen.com',
+    site: 'https://www.siliconpen.com',
     series: seriesData,
     stats: {
       totalPosts: postsSummary.length,

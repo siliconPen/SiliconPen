@@ -8,7 +8,7 @@ export async function GET(context: any) {
   return rss({
     title: 'Silicon Pen',
     description: 'Independent writing on electronics, hardware, embedded systems, and engineering thought.',
-    site: context.site || 'https://siliconpen.com',
+    site: context.site || 'https://www.siliconpen.com',
     items: posts.map((post) => ({
       title: post.data.title,
       pubDate: new Date(post.data.date),

@@ -24,8 +24,8 @@ const {
   noindex = false,
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site || "https://siliconpen.com");
-const imageURL = new URL(image, Astro.site || "https://siliconpen.com");
+const canonicalURL = new URL(Astro.url.pathname, Astro.site || "https://www.siliconpen.com");
+const imageURL = new URL(image, Astro.site || "https://www.siliconpen.com");
 
 const socialLinks = [
   "https://www.instagram.com/siliconpenofficial/?hl=en",
@@ -36,20 +36,20 @@ const socialLinks = [
 const schemaGraph: Record<string, any>[] = [
   {
     "@type": "Organization",
-    "@id": "https://siliconpen.com/#organization",
+    "@id": "https://www.siliconpen.com/#organization",
     "name": "Silicon Pen",
-    "url": "https://siliconpen.com",
+    "url": "https://www.siliconpen.com",
     "logo": {
       "@type": "ImageObject",
-      "url": "https://siliconpen.com/logo.png",
+      "url": "https://www.siliconpen.com/logo.png",
     },
     "sameAs": socialLinks,
   },
   {
     "@type": "Person",
-    "@id": "https://siliconpen.com/#author",
+    "@id": "https://www.siliconpen.com/#author",
     "name": "Rishi Srivastava",
-    "url": "https://siliconpen.com/about.html",
+    "url": "https://www.siliconpen.com/about.html",
     "sameAs": [
       "https://www.linkedin.com/in/rishisrivastavavece/",
       "https://www.youtube.com/@siliconpen",
@@ -58,14 +58,14 @@ const schemaGraph: Record<string, any>[] = [
   },
   {
     "@type": "WebSite",
-    "@id": "https://siliconpen.com/#website",
-    "url": "https://siliconpen.com",
+    "@id": "https://www.siliconpen.com/#website",
+    "url": "https://www.siliconpen.com",
     "name": "Silicon Pen",
     "description": "Independent writing on electronics, hardware, embedded systems, and engineering thought.",
-    "publisher": { "@id": "https://siliconpen.com/#organization" },
+    "publisher": { "@id": "https://www.siliconpen.com/#organization" },
     "potentialAction": {
       "@type": "SearchAction",
-      "target": "https://siliconpen.com/articles.html?q={search_term_string}",
+      "target": "https://www.siliconpen.com/articles.html?q={search_term_string}",
       "query-input": "required name=search_term_string",
     },
   },
@@ -78,8 +78,8 @@ if (article) {
     "description": description,
     "image": imageURL.toString(),
     ...(date ? { "datePublished": date } : {}),
-    "author": { "@id": "https://siliconpen.com/#author" },
-    "publisher": { "@id": "https://siliconpen.com/#organization" },
+    "author": { "@id": "https://www.siliconpen.com/#author" },
+    "publisher": { "@id": "https://www.siliconpen.com/#organization" },
     "mainEntityOfPage": {
       "@type": "WebPage",
       "@id": canonicalURL.toString(),

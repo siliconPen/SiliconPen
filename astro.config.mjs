@@ -3,7 +3,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://siliconpen.com',
+  site: 'https://www.siliconpen.com',
   integrations: [
     mdx(),
     sitemap({
