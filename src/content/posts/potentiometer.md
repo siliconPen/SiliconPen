@@ -211,4 +211,4 @@ draft: false
 </ul>
 <hr class="section-divider">
 
-<h3>Next Post Coming Soon!!</h3>
+<h3><a href="/series/real-circuits.html">📚 Explore All Real Circuits Chapters →</a></h3>

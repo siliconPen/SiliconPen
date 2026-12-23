@@ -158,5 +158,5 @@ Digital logic is clean only after we tame reality.
 
 <h1>📌 What Comes Next</h1>
 <p>Now that we’ve handled clean digital input, we’re ready to move to something new:</p>
-<h3>👉 Analog Input — Reading Sensors with analogRead()</h3>
-<p>This is where Arduino stops seeing only HIGH and LOW<br />and starts seeing levels.<br />Next post coming soon!</p>
+<h3><a href="/posts/analog-input-reading-sensors-with-analogread.html">👉 Analog Input — Reading Sensors with analogRead()</a></h3>
+<p>This is where Arduino stops seeing only HIGH and LOW and starts seeing continuous voltage levels.</p>

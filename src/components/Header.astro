@@ -25,7 +25,7 @@ const isActive = (path: string) => {
 
         <div class="nav-dropdown">
           <button
-            class={`nav-link dropdown-toggle ${currentPath.startsWith('/references') || currentPath.startsWith('/series') || currentPath.startsWith('/store') ? 'nav-link-active' : ''}`}
+            class={`nav-link dropdown-toggle ${currentPath.startsWith('/references') || currentPath.startsWith('/series') ? 'nav-link-active' : ''}`}
             type="button"
           >
             Explore ▾
@@ -33,7 +33,6 @@ const isActive = (path: string) => {
           <div class="dropdown-menu">
             <a href="/references.html">References</a>
             <a href="/series.html">Series</a>
-            <a href="/store.html">Lab Store ⚡</a>
           </div>
         </div>
       </nav>

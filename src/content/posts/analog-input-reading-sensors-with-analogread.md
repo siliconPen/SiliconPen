@@ -196,5 +196,5 @@ void loop() {
 
 <h1>📌 What Comes Next</h1>
 <p>Now that we can read levels, the next step is to use those levels meaningfully.</p>
-<h3>👉 Next Chapter — Using Potentiometers &amp; Mapping Values</h3>
-<p>This is where raw numbers become control.<br />Next Post Coming Soon!!</p>
+<h3><a href="/posts/using-potentiometers-and-mapping-values.html">👉 Next Chapter — Using Potentiometers &amp; Mapping Values</a></h3>
+<p>This is where raw ADC numbers become real physical control.</p>

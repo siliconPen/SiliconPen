@@ -11,6 +11,7 @@ interface Props {
   article?: boolean;
   date?: string;
   tags?: string[];
+  noindex?: boolean;
 }
 
 const {
@@ -20,6 +21,7 @@ const {
   article = false,
   date,
   tags = [],
+  noindex = false,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site || "https://siliconpen.com");
@@ -92,6 +94,7 @@ if (article) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <link rel="canonical" href={canonicalURL} />
 

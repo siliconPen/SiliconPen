@@ -320,4 +320,4 @@ void loop() {
 </ul>
 <p>That’s not your fault.</p>
 <p>That’s physics.</p>
-<p>👉 Next Chapter — Debouncing: Why Buttons Misbehave<br />Coming SOON!</p>
+<p><a href="/posts/debouncing-why-buttons-misbehave.html">👉 Next Chapter — Debouncing: Why Buttons Misbehave →</a></p>

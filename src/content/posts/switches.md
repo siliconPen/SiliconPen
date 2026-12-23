@@ -243,6 +243,6 @@ draft: false
 <p><sp-quote>If touching the button changes behavior,<br />the problem is mechanical, not logical.</sp-quote></p>
 <hr class="section-divider"/>
 
-<h3>Next Post Coming Soon!!</h3>
+<h3><a href="/posts/potentiometer.html">👉 Next Chapter — Potentiometers Explained →</a></h3>
 
 </div>
